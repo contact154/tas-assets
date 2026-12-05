@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pedir uma análise · Analisa Link · The AI Sea</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --rosa:#ff5a7a; --coral:#ff8a65; --tinta:#16161a; --cinza:#6b6b75; --fundo:#fff6f8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Montserrat,Arial,sans-serif; color:var(--tinta); line-height:1.6; background:var(--fundo); }
+  nav { background:#fff; border-bottom:1px solid #f2e6e9; }
+  nav div, main { max-width:640px; margin:auto; padding:0 20px; }
+  nav div { display:flex; justify-content:space-between; align-items:center; height:58px; }
+  nav b { font-weight:900; } nav b span { color:var(--rosa); }
+  .lg a { font-weight:700; color:var(--cinza); margin-left:10px; font-size:14px; text-decoration:none; } .lg a.on { color:var(--rosa); }
+  h1 { font-size:clamp(28px,5vw,40px); font-weight:900; margin:36px 0 6px; line-height:1.15; }
+  .sub { color:var(--cinza); margin:0 0 22px; }
+  .card { background:#fff; border:1px solid #f2e6e9; border-radius:18px; padding:22px; box-shadow:0 10px 30px rgba(22,22,26,.05); margin-bottom:18px; }
+  label { display:block; font-weight:800; font-size:14px; margin:14px 0 6px; } label small { font-weight:600; color:var(--cinza); }
+  input, textarea { width:100%; font:inherit; padding:13px 14px; border:1.5px solid #e7dfe2; border-radius:12px; background:#fff; }
+  input:focus, textarea:focus { outline:none; border-color:var(--rosa); }
+  textarea { min-height:80px; resize:vertical; }
+  .btn { display:inline-block; border:0; cursor:pointer; font:inherit; font-weight:800; color:#fff; text-decoration:none; background:linear-gradient(90deg,var(--rosa),var(--coral)); padding:15px 24px; border-radius:14px; font-size:16px; margin-top:18px; width:100%; box-shadow:0 8px 24px rgba(255,90,122,.35); }
+  .btn:disabled { opacity:.6; cursor:wait; }
+  .ok { display:none; background:#effaf3; border:1px solid #1b8a4b; color:#13602f; border-radius:12px; padding:14px; margin-top:16px; font-weight:600; }
+  .erro { display:none; background:#fdecec; border:1px solid #c0392b; color:#8e2a20; border-radius:12px; padding:14px; margin-top:16px; font-weight:600; }
+  .sem { display:none; } .sem.on { display:block; }
+  h2 { font-size:18px; margin:0 0 6px; }
+  .extras { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .extras a { flex:1; min-width:150px; text-align:center; border:2px solid var(--rosa); border-radius:12px; padding:12px; text-decoration:none; color:var(--tinta); font-weight:800; background:#fff; }
+  .extras a span { display:block; color:var(--rosa); font-size:14px; }
+  .nota { color:var(--cinza); font-size:13px; margin:10px 0 0; }
+  footer { text-align:center; color:var(--cinza); font-size:13px; padding:30px 20px 50px; } footer a { color:var(--cinza); }
+</style>
+</head>
+<body>
+<nav><div><b>Analisa <span>Link</span> · The AI Sea</b><span class="lg"><a href="#" data-lg="pt" id="lpt">PT</a><a href="#" data-lg="en" id="len">EN</a></span></div></nav>
+<main>
+  <h1 data-t="titulo">Pedir uma análise</h1>
+  <p class="sub" data-t="sub">Cole o link do post, vídeo, ferramenta ou repositório. A análise completa, feita para o seu negócio, chega no seu e-mail em alguns minutos.</p>
+
+  <div class="card sem" id="semToken"><p data-t="semToken" style="margin:0">Esta página precisa do seu link pessoal. Abra o link "Pedir uma análise" que chegou no seu e-mail de assinatura.</p></div>
+
+  <form class="card" id="form">
+    <label for="url" data-t="lUrl">Link que você quer analisar</label>
+    <input id="url" type="text" inputmode="url" required placeholder="https://">
+    <label for="objetivo"><span data-t="lObj">O que você quer resolver com isso?</span> <small data-t="opc">(opcional)</small></label>
+    <textarea id="objetivo" maxlength="300"></textarea>
+    <label for="site"><span data-t="lSite">Site, Linktree ou loja do seu negócio</span> <small data-t="lSiteNota">(se ficar vazio, usamos o último que você informou)</small></label>
+    <input id="site" type="text" placeholder="https://">
+    <button class="btn" id="enviar" type="submit" data-t="enviar">Pedir análise</button>
+    <div class="ok" id="ok" data-t="ok">Pedido enviado! Confira o seu e-mail: a análise chega em alguns minutos. Se o seu saldo estiver zerado, você recebe as opções para continuar.</div>
+    <div class="erro" id="erro" data-t="erro">Não consegui enviar. Confira a sua conexão e tente de novo, ou responda o e-mail da assinatura.</div>
+  </form>
+
+  <div class="card">
+    <h2 data-t="maisT">Precisa de mais análises antes da renovação?</h2>
+    <p style="margin:0" data-t="maisP">Compre créditos extras: compra única, não vencem e são usados depois das análises do mês do seu plano. Use o mesmo e-mail da sua assinatura.</p>
+    <div class="extras" id="extras"></div>
+    <p class="nota" data-t="nota">O seu plano renova todo mês na data da compra, e as análises não usadas no mês zeram na renovação. Para cancelar ou trocar de plano, use o link do seu e-mail ou responda qualquer e-mail nosso.</p>
+  </div>
+</main>
+<footer><a href="https://theaisea.notion.site/42cc425b7592819695ebd9a9c4531f91" data-lk>Analisa Link</a> · <a href="termos.html" data-lk>Termos de uso / Terms</a> · <a href="privacidade.html" data-lk>Privacidade / Privacy</a> · <a href="https://www.theaisea.com">www.theaisea.com</a></footer>
+<script>
+  const WEBHOOK = 'https://n8n.web.theaisea.com/webhook/analisa-pedido';
+  const EXTRAS = {   // créditos extras (stripe/links.json): preço por análise do plano de 25
+    pt: [[5, 'R$ 39,40', 'https://buy.stripe.com/3cI7sKdB14984sy3V0gEg0B'], [10, 'R$ 78,80', 'https://buy.stripe.com/28E5kC1SjaxwaQWdvAgEg0D'], [15, 'R$ 118,20', 'https://buy.stripe.com/28E9AScwX210e382QWgEg0F']],
+    en: [[5, 'US$ 11.80', 'https://buy.stripe.com/fZuaEWeF55dc3ou9fkgEg0C'], [10, 'US$ 23.60', 'https://buy.stripe.com/cNibJ068zgVU9MS4Z4gEg0E'], [15, 'US$ 35.40', 'https://buy.stripe.com/28EdR81Sj498f7c3V0gEg0G']],
+  };
+  const T = { en: {
+    titulo: 'Request an analysis', sub: 'Paste the link to the post, video, tool or repository. The full analysis, made for your business, lands in your inbox in a few minutes.',
+    semToken: 'This page needs your personal link. Open the "Request an analysis" link from your subscription e-mail.',
+    lUrl: 'Link you want analyzed', lObj: 'What do you want to solve with it?', opc: '(optional)', lSite: 'Your business website, Linktree or store',
+    lSiteNota: '(if empty, we use the last one you gave us)', enviar: 'Request analysis',
+    ok: 'Request sent! Check your inbox: the analysis arrives in a few minutes. If your balance is zero, you get the options to continue.',
+    erro: 'Could not send. Check your connection and try again, or reply to your subscription e-mail.',
+    maisT: 'Need more analyses before your renewal?', maisP: 'Buy extra credits: one-time, they never expire and are used after your plan’s monthly analyses. Use the same e-mail as your subscription.',
+    nota: 'Your plan renews every month on your purchase date, and analyses not used in the month reset at renewal. To cancel or change plans, use the link in your e-mail or reply to any of our e-mails.',
+    credito: 'credits' } };
+  const PT = {}; document.querySelectorAll('[data-t]').forEach(el => PT[el.dataset.t] = el.innerHTML); PT.credito = 'créditos';
+  const q = new URLSearchParams(location.search);
+  const token = (q.get('k') || '').trim();
+  let lang = (q.get('lang') || (navigator.language || 'pt').slice(0, 2)) === 'en' ? 'en' : 'pt';
+  function aplica() {
+    const t = lang === 'en' ? T.en : PT;
+    document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
+    document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = t[el.dataset.t]);
+    document.getElementById('lpt').classList.toggle('on', lang === 'pt'); document.getElementById('len').classList.toggle('on', lang === 'en');
+    document.querySelectorAll('[data-lk]').forEach(a => a.href = a.getAttribute('href').split('#')[0] + '#' + lang);
+    document.getElementById('extras').innerHTML = EXTRAS[lang].map(([n, v, u]) => `<a href="${u}" target="_blank" rel="noopener">+${n} ${t.credito}<span>${v}</span></a>`).join('');
+    document.title = (lang === 'en' ? 'Request an analysis' : 'Pedir uma análise') + ' · Analisa Link · The AI Sea';
+  }
+  document.querySelectorAll('[data-lg]').forEach(a => a.onclick = e => { e.preventDefault(); lang = a.dataset.lg; aplica(); });
+  aplica();
+  if (!/^[a-z0-9]{16,64}$/i.test(token)) { document.getElementById('semToken').classList.add('on'); document.getElementById('form').style.display = 'none'; }
+  const $ = id => document.getElementById(id);
+  const http = u => (u && !/^https?:\/\//i.test(u) ? 'https://' + u : u);
+  $('form').onsubmit = async e => {
+    e.preventDefault();
+    $('ok').style.display = $('erro').style.display = 'none';
+    $('enviar').disabled = true;
+    const d = { k: token, url: http($('url').value.trim()), objetivo: $('objetivo').value.trim(), site: http($('site').value.trim()), lang };
+    try {
+      await fetch(WEBHOOK, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ data: JSON.stringify(d) }) });
+      $('ok').style.display = 'block'; $('url').value = ''; $('objetivo').value = '';
+    } catch (err) { $('erro').style.display = 'block'; }
+    $('enviar').disabled = false;
+  };
+</script>
+</body>
+</html>
