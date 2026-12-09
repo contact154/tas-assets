@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <title>Pedir uma análise · Analisa Link · The AI Sea</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -89,7 +90,7 @@
     </form>
   </details>
 </main>
-<footer><a href="./" data-lk>Analisa Link</a> · <a href="termos.html" data-lk>Termos de uso / Terms</a> · <a href="privacidade.html" data-lk>Privacidade / Privacy</a> · <a href="https://www.theaisea.com">www.theaisea.com</a></footer>
+<footer><a href="https://theaisea.com/pt/analisa-link" id="lkSite">Analisa Link</a> · <a href="termos.html" data-lk>Termos de uso / Terms</a> · <a href="privacidade.html" data-lk>Privacidade / Privacy</a> · <a href="https://www.theaisea.com">www.theaisea.com</a></footer>
 <script>
   const N8N = 'https://n8n.web.theaisea.com/webhook/';
   const EXTRAS = {   // créditos extras (stripe/links.json): preço por análise do plano de 25
@@ -167,6 +168,7 @@
     document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
     document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = t[el.dataset.t]);
     $('lpt').classList.toggle('on', lang === 'pt'); $('len').classList.toggle('on', lang === 'en');
+    $('lkSite').href = lang === 'en' ? 'https://theaisea.com/en/analisa-link' : 'https://theaisea.com/pt/analisa-link';
     document.querySelectorAll('[data-lk]').forEach(a => a.href = a.getAttribute('href').split('#')[0] + '#' + lang);
     $('extras').innerHTML = EXTRAS[lang].map(([n, v, u]) => `<a href="${u}" target="_blank" rel="noopener">+${n} ${t.credito}<span>${v}</span></a>`).join('');
     const atual = $('motivo').value;
