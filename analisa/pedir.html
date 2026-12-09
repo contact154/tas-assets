@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -20,94 +19,214 @@
   .sub { color:var(--cinza); margin:0 0 22px; }
   .card { background:#fff; border:1px solid #f2e6e9; border-radius:18px; padding:22px; box-shadow:0 10px 30px rgba(22,22,26,.05); margin-bottom:18px; }
   label { display:block; font-weight:800; font-size:14px; margin:14px 0 6px; } label small { font-weight:600; color:var(--cinza); }
-  input, textarea { width:100%; font:inherit; padding:13px 14px; border:1.5px solid #e7dfe2; border-radius:12px; background:#fff; }
-  input:focus, textarea:focus { outline:none; border-color:var(--rosa); }
+  input, textarea, select { width:100%; font:inherit; padding:13px 14px; border:1.5px solid #e7dfe2; border-radius:12px; background:#fff; }
+  input:focus, textarea:focus, select:focus { outline:none; border-color:var(--rosa); }
   textarea { min-height:80px; resize:vertical; }
   .btn { display:inline-block; border:0; cursor:pointer; font:inherit; font-weight:800; color:#fff; text-decoration:none; background:linear-gradient(90deg,var(--rosa),var(--coral)); padding:15px 24px; border-radius:14px; font-size:16px; margin-top:18px; width:100%; box-shadow:0 8px 24px rgba(255,90,122,.35); }
-  .btn:disabled { opacity:.6; cursor:wait; }
-  .ok { display:none; background:#effaf3; border:1px solid #1b8a4b; color:#13602f; border-radius:12px; padding:14px; margin-top:16px; font-weight:600; }
-  .erro { display:none; background:#fdecec; border:1px solid #c0392b; color:#8e2a20; border-radius:12px; padding:14px; margin-top:16px; font-weight:600; }
+  .btn2 { display:inline-block; border:2px solid var(--rosa); cursor:pointer; font:inherit; font-weight:800; color:var(--tinta); background:#fff; padding:12px 20px; border-radius:12px; margin-top:14px; width:100%; }
+  .btn:disabled, .btn2:disabled { opacity:.6; cursor:wait; }
+  .msg { display:none; border-radius:12px; padding:14px; margin-top:16px; font-weight:600; }
+  .msg.ok { display:block; background:#effaf3; border:1px solid #1b8a4b; color:#13602f; }
+  .msg.aviso { display:block; background:#fff8e6; border:1px solid #c98a00; color:#6b4a00; }
+  .msg.erro { display:block; background:#fdecec; border:1px solid #c0392b; color:#8e2a20; }
+  .msg a { color:inherit; }
   .sem { display:none; } .sem.on { display:block; }
   h2 { font-size:18px; margin:0 0 6px; }
   .extras { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
   .extras a { flex:1; min-width:150px; text-align:center; border:2px solid var(--rosa); border-radius:12px; padding:12px; text-decoration:none; color:var(--tinta); font-weight:800; background:#fff; }
   .extras a span { display:block; color:var(--rosa); font-size:14px; }
   .nota { color:var(--cinza); font-size:13px; margin:10px 0 0; }
+  details.card summary { cursor:pointer; font-weight:800; }
+  details.card p { margin:10px 0 0; }
   footer { text-align:center; color:var(--cinza); font-size:13px; padding:30px 20px 50px; } footer a { color:var(--cinza); }
 </style>
 </head>
 <body>
 <nav><div><b>Analisa <span>Link</span> · The AI Sea</b><span class="lg"><a href="#" data-lg="pt" id="lpt">PT</a><a href="#" data-lg="en" id="len">EN</a></span></div></nav>
 <main>
-  <h1 data-t="titulo">Pedir uma análise</h1>
-  <p class="sub" data-t="sub">Cole o link do post, vídeo, ferramenta ou repositório. A análise completa, feita para o seu negócio, chega no seu e-mail em alguns minutos.</p>
+  <h1 data-t="titulo"></h1>
+  <p class="sub" data-t="sub"></p>
 
-  <div class="card sem" id="semToken"><p data-t="semToken" style="margin:0">Esta página precisa do seu link pessoal. Abra o link "Pedir uma análise" que chegou no seu e-mail de assinatura.</p></div>
+  <div class="card sem" id="semToken"><p data-t="semToken" style="margin:0"></p></div>
 
   <form class="card" id="form">
-    <label for="url" data-t="lUrl">Link que você quer analisar</label>
+    <label for="url" data-t="lUrl"></label>
     <input id="url" type="text" inputmode="url" required placeholder="https://">
-    <label for="objetivo"><span data-t="lObj">O que você quer resolver com isso?</span> <small data-t="opc">(opcional)</small></label>
+    <label for="objetivo"><span data-t="lObj"></span> <small data-t="opc"></small></label>
     <textarea id="objetivo" maxlength="300"></textarea>
-    <label for="site"><span data-t="lSite">Site, Linktree ou loja do seu negócio</span> <small data-t="lSiteNota">(se ficar vazio, usamos o último que você informou)</small></label>
+    <label for="site"><span data-t="lSite"></span> <small data-t="lSiteNota"></small></label>
     <input id="site" type="text" placeholder="https://">
-    <button class="btn" id="enviar" type="submit" data-t="enviar">Pedir análise</button>
-    <div class="ok" id="ok" data-t="ok">Pedido enviado! Confira o seu e-mail: a análise chega em alguns minutos. Se o seu saldo estiver zerado, você recebe as opções para continuar.</div>
-    <div class="erro" id="erro" data-t="erro">Não consegui enviar. Confira a sua conexão e tente de novo, ou responda o e-mail da assinatura.</div>
+    <button class="btn" id="enviar" type="submit" data-t="enviar"></button>
+    <div class="msg" id="msgPedido"></div>
   </form>
 
-  <div class="card">
-    <h2 data-t="maisT">Precisa de mais análises antes da renovação?</h2>
-    <p style="margin:0" data-t="maisP">Compre créditos extras: compra única, não vencem e são usados depois das análises do mês do seu plano. Use o mesmo e-mail da sua assinatura.</p>
+  <div class="card" id="cardExtras">
+    <h2 data-t="maisT"></h2>
+    <p style="margin:0" data-t="maisP"></p>
     <div class="extras" id="extras"></div>
-    <p class="nota" data-t="nota">O seu plano renova todo mês na data da compra, e as análises não usadas no mês zeram na renovação. Para cancelar ou trocar de plano, use o link do seu e-mail ou responda qualquer e-mail nosso.</p>
+    <p class="nota" data-t="nota"></p>
   </div>
+
+  <form class="card" id="formLink">
+    <h2 data-t="perdiT"></h2>
+    <p style="margin:0" data-t="perdiP"></p>
+    <label for="emailLink" data-t="lEmail"></label>
+    <input id="emailLink" type="email" required autocomplete="email">
+    <button class="btn2" id="enviarLink" type="submit" data-t="perdiBtn"></button>
+    <div class="msg" id="msgLink"></div>
+  </form>
+
+  <details class="card sem" id="cardReemb">
+    <summary data-t="reT"></summary>
+    <p data-t="reP"></p>
+    <form id="formReemb">
+      <label for="motivo" data-t="lMotivo"></label>
+      <select id="motivo" required></select>
+      <label for="detalhe"><span data-t="lDetalhe"></span> <small id="detalheNota"></small></label>
+      <textarea id="detalhe" maxlength="1000"></textarea>
+      <button class="btn2" id="enviarReemb" type="submit" data-t="reBtn"></button>
+      <div class="msg" id="msgReemb"></div>
+    </form>
+  </details>
 </main>
-<footer><a href="https://theaisea.notion.site/42cc425b7592819695ebd9a9c4531f91" data-lk>Analisa Link</a> · <a href="termos.html" data-lk>Termos de uso / Terms</a> · <a href="privacidade.html" data-lk>Privacidade / Privacy</a> · <a href="https://www.theaisea.com">www.theaisea.com</a></footer>
+<footer><a href="./" data-lk>Analisa Link</a> · <a href="termos.html" data-lk>Termos de uso / Terms</a> · <a href="privacidade.html" data-lk>Privacidade / Privacy</a> · <a href="https://www.theaisea.com">www.theaisea.com</a></footer>
 <script>
-  const WEBHOOK = 'https://n8n.web.theaisea.com/webhook/analisa-pedido';
+  const N8N = 'https://n8n.web.theaisea.com/webhook/';
   const EXTRAS = {   // créditos extras (stripe/links.json): preço por análise do plano de 25
     pt: [[5, 'R$ 39,40', 'https://buy.stripe.com/3cI7sKdB14984sy3V0gEg0B'], [10, 'R$ 78,80', 'https://buy.stripe.com/28E5kC1SjaxwaQWdvAgEg0D'], [15, 'R$ 118,20', 'https://buy.stripe.com/28E9AScwX210e382QWgEg0F']],
     en: [[5, 'US$ 11.80', 'https://buy.stripe.com/fZuaEWeF55dc3ou9fkgEg0C'], [10, 'US$ 23.60', 'https://buy.stripe.com/cNibJ068zgVU9MS4Z4gEg0E'], [15, 'US$ 35.40', 'https://buy.stripe.com/28EdR81Sj498f7c3V0gEg0G']],
   };
-  const T = { en: {
-    titulo: 'Request an analysis', sub: 'Paste the link to the post, video, tool or repository. The full analysis, made for your business, lands in your inbox in a few minutes.',
-    semToken: 'This page needs your personal link. Open the "Request an analysis" link from your subscription e-mail.',
-    lUrl: 'Link you want analyzed', lObj: 'What do you want to solve with it?', opc: '(optional)', lSite: 'Your business website, Linktree or store',
-    lSiteNota: '(if empty, we use the last one you gave us)', enviar: 'Request analysis',
-    ok: 'Request sent! Check your inbox: the analysis arrives in a few minutes. If your balance is zero, you get the options to continue.',
-    erro: 'Could not send. Check your connection and try again, or reply to your subscription e-mail.',
-    maisT: 'Need more analyses before your renewal?', maisP: 'Buy extra credits: one-time, they never expire and are used after your plan’s monthly analyses. Use the same e-mail as your subscription.',
-    nota: 'Your plan renews every month on your purchase date, and analyses not used in the month reset at renewal. To cancel or change plans, use the link in your e-mail or reply to any of our e-mails.',
-    credito: 'credits' } };
-  const PT = {}; document.querySelectorAll('[data-t]').forEach(el => PT[el.dataset.t] = el.innerHTML); PT.credito = 'créditos';
+  const T = {
+    pt: {
+      titulo: 'Pedir uma análise', sub: 'Cole o link do post, vídeo, ferramenta ou repositório. A análise completa, feita para o seu negócio, chega no seu e-mail em alguns minutos.',
+      semToken: 'Esta página precisa do seu link pessoal. Abra o botão "Pedir minha primeira análise" do e-mail de boas-vindas, ou peça o link de novo logo abaixo.',
+      lUrl: 'Link que você quer analisar', lObj: 'O que você quer resolver com isso?', opc: '(opcional)', lSite: 'Site, Linktree ou loja do seu negócio',
+      lSiteNota: '(se ficar vazio, usamos o último que você informou)', enviar: 'Pedir análise', credito: 'créditos',
+      maisT: 'Precisa de mais análises antes da renovação?', maisP: 'Compre créditos extras: compra única, não vencem e são usados depois das análises do mês do seu plano. Use o mesmo e-mail da sua assinatura.',
+      nota: 'O seu plano renova todo mês na data da compra, e as análises não usadas no mês zeram na renovação. Para cancelar a renovação, use o link do portal no seu e-mail. Para trocar de plano, responda qualquer e-mail nosso.',
+      perdiT: 'Perdi meu link', perdiP: 'Informe o e-mail da sua assinatura e enviamos de novo o seu link pessoal.', lEmail: 'E-mail da assinatura', perdiBtn: 'Reenviar meu link',
+      perdiOk: 'Se este e-mail tiver uma assinatura ativa, o link chega em alguns minutos. Confira também a caixa de spam.',
+      reT: 'Desistir da compra e pedir reembolso (até 7 dias)', reP: 'Até 7 dias depois da primeira compra do plano, devolvemos 100% do valor pago e cancelamos a assinatura na hora. As análises que ainda restam deixam de valer. Para isso, precisamos saber o motivo.',
+      lMotivo: 'Por que você está desistindo?', lDetalhe: 'Conte um pouco mais', detObr: '(obrigatório)', detOpc: '(opcional)', reBtn: 'Cancelar e pedir reembolso',
+      motivos: [['', 'Escolha um motivo'], ['nao_atendeu', 'A análise não atendeu o que eu esperava'], ['qualidade', 'Qualidade das análises'], ['preco', 'Preço'], ['nao_uso', 'Não vou usar com frequência'], ['outro', 'Outro motivo']],
+      confirma: 'Confirma? A assinatura será cancelada e o valor devolvido. Isso não pode ser desfeito.',
+      r: {
+        ok: s => `Pedido recebido! A análise chega no seu e-mail em alguns minutos. Saldo agora: ${s.mes} do mês e ${s.extra} extras.`,
+        semcredito: s => `O seu saldo está zerado, então este link ainda não foi analisado. ${s.renova ? `As análises do plano voltam em ${data(s.renova)}. ` : ''}Se quiser agora, compre créditos extras abaixo e peça de novo. Também mandamos as opções por e-mail.`,
+        token: () => 'Este link pessoal não é válido. Use "Perdi meu link" abaixo para receber o link certo.',
+        link: () => 'Confira o link: ele precisa ser um endereço completo, como https://site.com/pagina.',
+        limite: () => 'Você chegou ao limite de pedidos de hoje. Tente de novo amanhã.',
+        rok: () => 'Pedido de reembolso recebido. Você recebe a confirmação por e-mail em alguns minutos.',
+        rmotivo: () => 'Escolha um motivo. Se for "Outro motivo", conte em poucas palavras.',
+        rja: () => 'Já existe um pedido de reembolso para esta conta. Confira o seu e-mail ou responda qualquer e-mail nosso.',
+        rsemplano: () => 'Não encontramos uma assinatura de plano nesta conta. Responda qualquer e-mail nosso que resolvemos.',
+        rprazo: s => `O prazo de 7 dias para reembolso já passou. Você pode cancelar a renovação a qualquer momento${s.portal ? ` pelo <a href="${s.portal}" target="_blank" rel="noopener">portal da assinatura</a>` : ' respondendo qualquer e-mail nosso'}: o plano segue ativo até o fim do mês já pago.`,
+        rtoken: () => 'Este link pessoal não é válido. Use "Perdi meu link" para receber o link certo.',
+        falha: () => 'Não consegui confirmar o envio. Confira a sua conexão e o seu e-mail antes de tentar de novo, ou responda o e-mail da assinatura.',
+      },
+    },
+    en: {
+      titulo: 'Request an analysis', sub: 'Paste the link to the post, video, tool or repository. The full analysis, made for your business, lands in your inbox in a few minutes.',
+      semToken: 'This page needs your personal link. Open the "Request my first analysis" button in your welcome e-mail, or ask for the link again below.',
+      lUrl: 'Link you want analyzed', lObj: 'What do you want to solve with it?', opc: '(optional)', lSite: 'Your business website, Linktree or store',
+      lSiteNota: '(if empty, we use the last one you gave us)', enviar: 'Request analysis', credito: 'credits',
+      maisT: 'Need more analyses before your renewal?', maisP: 'Buy extra credits: one-time, they never expire and are used after your plan’s monthly analyses. Use the same e-mail as your subscription.',
+      nota: 'Your plan renews every month on your purchase date, and analyses not used in the month reset at renewal. To cancel the renewal, use the portal link in your e-mail. To change plans, reply to any of our e-mails.',
+      perdiT: 'I lost my link', perdiP: 'Enter your subscription e-mail and we will send your personal link again.', lEmail: 'Subscription e-mail', perdiBtn: 'Resend my link',
+      perdiOk: 'If this e-mail has an active subscription, the link arrives in a few minutes. Check your spam folder too.',
+      reT: 'Cancel the purchase and get a refund (up to 7 days)', reP: 'Up to 7 days after your first plan purchase, we refund 100% of what you paid and cancel the subscription right away. Any analyses left stop being valid. To do this, we need to know why.',
+      lMotivo: 'Why are you canceling?', lDetalhe: 'Tell us a bit more', detObr: '(required)', detOpc: '(optional)', reBtn: 'Cancel and request refund',
+      motivos: [['', 'Choose a reason'], ['nao_atendeu', 'The analysis did not meet my expectations'], ['qualidade', 'Quality of the analyses'], ['preco', 'Price'], ['nao_uso', 'I will not use it often'], ['outro', 'Other reason']],
+      confirma: 'Confirm? Your subscription will be canceled and the amount refunded. This cannot be undone.',
+      r: {
+        ok: s => `Request received! The analysis lands in your inbox in a few minutes. Balance now: ${s.mes} this month and ${s.extra} extra.`,
+        semcredito: s => `Your balance is zero, so this link was not analyzed yet. ${s.renova ? `Your plan's analyses come back on ${data(s.renova)}. ` : ''}If you need it now, buy extra credits below and request it again. We also sent the options by e-mail.`,
+        token: () => 'This personal link is not valid. Use "I lost my link" below to get the right one.',
+        link: () => 'Check the link: it must be a full address, like https://site.com/page.',
+        limite: () => 'You reached today’s request limit. Please try again tomorrow.',
+        rok: () => 'Refund request received. You will get the confirmation by e-mail in a few minutes.',
+        rmotivo: () => 'Choose a reason. If it is "Other reason", tell us in a few words.',
+        rja: () => 'There is already a refund request for this account. Check your inbox or reply to any of our e-mails.',
+        rsemplano: () => 'We could not find a plan subscription on this account. Reply to any of our e-mails and we will sort it out.',
+        rprazo: s => `The 7-day refund window has passed. You can cancel the renewal at any time${s.portal ? ` in the <a href="${s.portal}" target="_blank" rel="noopener">subscription portal</a>` : ' by replying to any of our e-mails'}: your plan stays active until the end of the month already paid.`,
+        rtoken: () => 'This personal link is not valid. Use "I lost my link" to get the right one.',
+        falha: () => 'I could not confirm it was sent. Check your connection and your inbox before trying again, or reply to your subscription e-mail.',
+      },
+    },
+  };
   const q = new URLSearchParams(location.search);
   const token = (q.get('k') || '').trim();
+  const temToken = /^[a-z0-9]{16,64}$/i.test(token);
   let lang = (q.get('lang') || (navigator.language || 'pt').slice(0, 2)) === 'en' ? 'en' : 'pt';
-  function aplica() {
-    const t = lang === 'en' ? T.en : PT;
-    document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
-    document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = t[el.dataset.t]);
-    document.getElementById('lpt').classList.toggle('on', lang === 'pt'); document.getElementById('len').classList.toggle('on', lang === 'en');
-    document.querySelectorAll('[data-lk]').forEach(a => a.href = a.getAttribute('href').split('#')[0] + '#' + lang);
-    document.getElementById('extras').innerHTML = EXTRAS[lang].map(([n, v, u]) => `<a href="${u}" target="_blank" rel="noopener">+${n} ${t.credito}<span>${v}</span></a>`).join('');
-    document.title = (lang === 'en' ? 'Request an analysis' : 'Pedir uma análise') + ' · Analisa Link · The AI Sea';
-  }
-  document.querySelectorAll('[data-lg]').forEach(a => a.onclick = e => { e.preventDefault(); lang = a.dataset.lg; aplica(); });
-  aplica();
-  if (!/^[a-z0-9]{16,64}$/i.test(token)) { document.getElementById('semToken').classList.add('on'); document.getElementById('form').style.display = 'none'; }
   const $ = id => document.getElementById(id);
   const http = u => (u && !/^https?:\/\//i.test(u) ? 'https://' + u : u);
+  const data = d => { const [a, m, dd] = String(d).split('-'); return lang === 'en' ? `${m}/${dd}/${a}` : `${dd}/${m}/${a}`; };
+  const mostra = (id, tipo, html) => { const el = $(id); el.className = 'msg ' + tipo; el.innerHTML = html; };
+  function aplica() {
+    const t = T[lang];
+    document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
+    document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = t[el.dataset.t]);
+    $('lpt').classList.toggle('on', lang === 'pt'); $('len').classList.toggle('on', lang === 'en');
+    document.querySelectorAll('[data-lk]').forEach(a => a.href = a.getAttribute('href').split('#')[0] + '#' + lang);
+    $('extras').innerHTML = EXTRAS[lang].map(([n, v, u]) => `<a href="${u}" target="_blank" rel="noopener">+${n} ${t.credito}<span>${v}</span></a>`).join('');
+    const atual = $('motivo').value;
+    $('motivo').innerHTML = t.motivos.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+    $('motivo').value = atual;
+    notaDetalhe();
+    document.title = t.titulo + ' · Analisa Link · The AI Sea';
+  }
+  function notaDetalhe() { $('detalheNota').textContent = $('motivo').value === 'outro' ? T[lang].detObr : T[lang].detOpc; }
+  $('motivo').onchange = notaDetalhe;
+  document.querySelectorAll('[data-lg]').forEach(a => a.onclick = e => { e.preventDefault(); lang = a.dataset.lg; aplica(); });
+  aplica();
+  if (temToken) $('cardReemb').classList.add('on');
+  else { $('semToken').classList.add('on'); $('form').style.display = 'none'; $('cardExtras').style.display = 'none'; }
+
+  async function enviar(caminho, d) {   // devolve a resposta JSON do n8n, ou null se não deu para ler
+    const r = await fetch(N8N + caminho, { method: 'POST', body: new URLSearchParams({ data: JSON.stringify(d) }) });
+    if (!r.ok) return null;
+    try { return await r.json(); } catch (e) { return null; }
+  }
+
   $('form').onsubmit = async e => {
     e.preventDefault();
-    $('ok').style.display = $('erro').style.display = 'none';
-    $('enviar').disabled = true;
+    $('msgPedido').className = 'msg'; $('enviar').disabled = true;
     const d = { k: token, url: http($('url').value.trim()), objetivo: $('objetivo').value.trim(), site: http($('site').value.trim()), lang };
+    const R = T[lang].r;
     try {
-      await fetch(WEBHOOK, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ data: JSON.stringify(d) }) });
-      $('ok').style.display = 'block'; $('url').value = ''; $('objetivo').value = '';
-    } catch (err) { $('erro').style.display = 'block'; }
+      const s = await enviar('analisa-pedido', d);
+      if (!s || !R[s.status]) mostra('msgPedido', 'erro', R.falha());
+      else if (s.status === 'ok') { mostra('msgPedido', 'ok', R.ok(s)); $('url').value = ''; $('objetivo').value = ''; }
+      else mostra('msgPedido', s.status === 'semcredito' || s.status === 'limite' ? 'aviso' : 'erro', R[s.status](s));
+    } catch (err) { mostra('msgPedido', 'erro', R.falha()); }
     $('enviar').disabled = false;
+  };
+
+  $('formLink').onsubmit = async e => {
+    e.preventDefault();
+    $('enviarLink').disabled = true;
+    try {
+      await fetch(N8N + 'analisa-reenvio', { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ data: JSON.stringify({ email: $('emailLink').value.trim(), lang }) }) });
+      mostra('msgLink', 'ok', T[lang].perdiOk);   // sempre a mesma mensagem: não revela quem é cliente
+    } catch (err) { mostra('msgLink', 'erro', T[lang].r.falha()); }
+    $('enviarLink').disabled = false;
+  };
+
+  $('formReemb').onsubmit = async e => {
+    e.preventDefault();
+    const R = T[lang].r;
+    const motivo = $('motivo').value, detalhe = $('detalhe').value.trim();
+    if (!motivo || (motivo === 'outro' && detalhe.length < 5)) { mostra('msgReemb', 'erro', R.rmotivo()); return; }
+    if (!confirm(T[lang].confirma)) return;
+    $('enviarReemb').disabled = true;
+    try {
+      const s = await enviar('analisa-reembolso', { k: token, motivo, detalhe, lang });
+      const fn = s && R['r' + s.status];
+      if (!fn) mostra('msgReemb', 'erro', R.falha());
+      else mostra('msgReemb', s.status === 'ok' ? 'ok' : s.status === 'prazo' ? 'aviso' : 'erro', fn(s));
+      if (s && s.status === 'ok') $('formReemb').querySelectorAll('select,textarea,button').forEach(x => x.disabled = true);
+      else $('enviarReemb').disabled = false;
+    } catch (err) { mostra('msgReemb', 'erro', R.falha()); $('enviarReemb').disabled = false; }
   };
 </script>
 </body>
