@@ -40,6 +40,21 @@
   details.card summary { cursor:pointer; font-weight:800; }
   details.card p { margin:10px 0 0; }
   footer { text-align:center; color:var(--cinza); font-size:13px; padding:30px 20px 50px; } footer a { color:var(--cinza); }
+  .saldo { margin:0 0 6px; font-weight:600; } .saldo b { color:var(--rosa); }
+  .item { display:flex; gap:10px; align-items:center; justify-content:space-between; border-top:1px solid #f2e6e9; padding:10px 0; font-size:14px; }
+  .item .t { min-width:0; } .item .t b, .item .t span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .item .t span { color:var(--cinza); font-size:12px; }
+  .tag { flex:none; font-size:12px; font-weight:800; border-radius:20px; padding:4px 10px; }
+  .tag.pronta { background:#effaf3; color:#13602f; } .tag.falhou { background:#fdecec; color:#8e2a20; } .tag.andamento { background:#fff8e6; color:#6b4a00; }
+  .item button { flex:none; font:inherit; font-size:13px; font-weight:800; border:1.5px solid var(--rosa); background:#fff; border-radius:10px; padding:6px 10px; cursor:pointer; }
+  .vazio { color:var(--cinza); font-size:14px; margin:6px 0 0; }
+  .roda { display:inline-block; width:16px; height:16px; border:3px solid #f2c9d2; border-top-color:var(--rosa); border-radius:50%; animation:gira 1s linear infinite; vertical-align:-3px; margin-right:8px; }
+  @keyframes gira { to { transform:rotate(360deg); } }
+  #relatorio { overflow-wrap:anywhere; } #relatorio table { width:100%; } #relatorio pre { white-space:pre-wrap; }
+  .acoes { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; } .acoes .btn2 { flex:1; min-width:180px; margin-top:0; }
+  @media print {
+    nav, footer, main > *:not(#cardRel), #cardRel .acoes { display:none !important; }
+    body { background:#fff; } #cardRel { border:0; box-shadow:none; padding:0; }
+  }
 </style>
 </head>
 <body>
@@ -49,6 +64,12 @@
   <p class="sub" data-t="sub"></p>
 
   <div class="card sem" id="semToken"><p data-t="semToken" style="margin:0"></p></div>
+
+  <div class="card sem" id="cardMinhas">
+    <h2 data-t="minhasT"></h2>
+    <p class="saldo" id="saldo"></p>
+    <div id="lista"><p class="vazio"><span class="roda"></span><span data-t="carregando"></span></p></div>
+  </div>
 
   <form class="card" id="form">
     <label for="url" data-t="lUrl"></label>
@@ -60,6 +81,15 @@
     <button class="btn" id="enviar" type="submit" data-t="enviar"></button>
     <div class="msg" id="msgPedido"></div>
   </form>
+
+  <div class="card sem" id="cardRel">
+    <div id="relatorio"></div>
+    <div class="acoes">
+      <button class="btn2" type="button" id="btPdf" data-t="pdf"></button>
+      <button class="btn2" type="button" id="btOutra" data-t="outra"></button>
+    </div>
+    <div class="acoes" id="anexos"></div>
+  </div>
 
   <div class="card" id="cardExtras">
     <h2 data-t="maisT"></h2>
@@ -99,7 +129,14 @@
   };
   const T = {
     pt: {
-      titulo: 'Pedir uma análise', sub: 'Cole o link do post, vídeo, ferramenta ou repositório. A análise completa, feita para o seu negócio, chega no seu e-mail em alguns minutos.',
+      titulo: 'Pedir uma análise', sub: 'Cole o link do post (Instagram, TikTok, Reddit), vídeo, ferramenta ou repositório. A análise completa, feita para o seu negócio, aparece nesta página em alguns minutos e também chega no seu e-mail.',
+      minhasT: 'Minhas análises', carregando: 'Carregando...', nenhuma: 'Nenhuma análise nos últimos 30 dias.', listaErro: 'Não consegui carregar a lista agora. As análises continuam chegando no seu e-mail.',
+      saldo: s => `Saldo: <b>${s.mes}</b> análise${s.mes === 1 ? '' : 's'} do plano${s.renova ? ` (renova em ${data(s.renova)})` : ''} · <b>${s.extra}</b> extra${s.extra === 1 ? '' : 's'}`,
+      ultimas: 'Últimas 5 dos últimos 30 dias.', tags: { pronta: 'Pronta', falhou: 'Não analisada', andamento: 'Analisando' }, ver: 'Ver', pdf: 'Baixar PDF', outra: 'Pedir outra análise',
+      andamento: 'Analisando o link... costuma levar de 2 a 5 minutos. O relatório aparece aqui e também chega no seu e-mail. Pode fechar a página se quiser.',
+      demora: 'Está demorando mais que o normal. O relatório chega no seu e-mail assim que ficar pronto (confira também o spam).',
+      falhou: m => `Não consegui analisar este link e <b>o seu crédito foi devolvido</b>. ${m || 'Deu um erro do nosso lado.'} Pode tentar de novo mais tarde ou mandar outro link.`,
+      anexo: n => `Baixar ${n}`,
       semToken: 'Esta página precisa do seu link pessoal. Abra o botão "Pedir minha primeira análise" do e-mail de boas-vindas, ou peça o link de novo logo abaixo.',
       lUrl: 'Link que você quer analisar', lObj: 'O que você quer resolver com isso?', opc: '(opcional)', lSite: 'Site, Linktree ou loja do seu negócio',
       lSiteNota: '(se ficar vazio, usamos o último que você informou)', enviar: 'Pedir análise', credito: 'créditos',
@@ -127,7 +164,14 @@
       },
     },
     en: {
-      titulo: 'Request an analysis', sub: 'Paste the link to the post, video, tool or repository. The full analysis, made for your business, lands in your inbox in a few minutes.',
+      titulo: 'Request an analysis', sub: 'Paste the link to the post (Instagram, TikTok, Reddit), video, tool or repository. The full analysis, made for your business, shows up on this page in a few minutes and also lands in your inbox.',
+      minhasT: 'My analyses', carregando: 'Loading...', nenhuma: 'No analyses in the last 30 days.', listaErro: 'I could not load the list right now. Your analyses still arrive by e-mail.',
+      saldo: s => `Balance: <b>${s.mes}</b> plan analys${s.mes === 1 ? 'is' : 'es'}${s.renova ? ` (renews on ${data(s.renova)})` : ''} · <b>${s.extra}</b> extra`,
+      ultimas: 'Last 5 from the last 30 days.', tags: { pronta: 'Ready', falhou: 'Not analyzed', andamento: 'Analyzing' }, ver: 'View', pdf: 'Download PDF', outra: 'Request another analysis',
+      andamento: 'Analyzing the link... it usually takes 2 to 5 minutes. The report shows up here and also lands in your inbox. You can close the page if you want.',
+      demora: 'This is taking longer than usual. The report lands in your inbox as soon as it is ready (check your spam folder too).',
+      falhou: m => `I could not analyze this link and <b>your credit was returned</b>. ${m || 'Something went wrong on our side.'} You can try again later or send another link.`,
+      anexo: n => `Download ${n}`,
       semToken: 'This page needs your personal link. Open the "Request my first analysis" button in your welcome e-mail, or ask for the link again below.',
       lUrl: 'Link you want analyzed', lObj: 'What do you want to solve with it?', opc: '(optional)', lSite: 'Your business website, Linktree or store',
       lSiteNota: '(if empty, we use the last one you gave us)', enviar: 'Request analysis', credito: 'credits',
@@ -163,10 +207,13 @@
   const http = u => (u && !/^https?:\/\//i.test(u) ? 'https://' + u : u);
   const data = d => { const [a, m, dd] = String(d).split('-'); return lang === 'en' ? `${m}/${dd}/${a}` : `${dd}/${m}/${a}`; };
   const mostra = (id, tipo, html) => { const el = $(id); el.className = 'msg ' + tipo; el.innerHTML = html; };
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  let ultimo = null;   // última resposta do analisa-status (para redesenhar ao trocar o idioma)
   function aplica() {
     const t = T[lang];
     document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
-    document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = t[el.dataset.t]);
+    document.querySelectorAll('[data-t]').forEach(el => { if (typeof t[el.dataset.t] === 'string') el.innerHTML = t[el.dataset.t]; });
+    if (ultimo) desenhaLista(ultimo);
     $('lpt').classList.toggle('on', lang === 'pt'); $('len').classList.toggle('on', lang === 'en');
     $('lkSite').href = lang === 'en' ? 'https://theaisea.com/en/analisa-link' : 'https://theaisea.com/pt/analisa-link';
     document.querySelectorAll('[data-lk]').forEach(a => a.href = a.getAttribute('href').split('#')[0] + '#' + lang);
@@ -181,7 +228,7 @@
   $('motivo').onchange = notaDetalhe;
   document.querySelectorAll('[data-lg]').forEach(a => a.onclick = e => { e.preventDefault(); lang = a.dataset.lg; aplica(); });
   aplica();
-  if (temToken) $('cardReemb').classList.add('on');
+  if (temToken) { $('cardReemb').classList.add('on'); $('cardMinhas').classList.add('on'); }
   else { $('semToken').classList.add('on'); $('form').style.display = 'none'; $('cardExtras').style.display = 'none'; }
 
   async function enviar(caminho, d) {   // devolve a resposta JSON do n8n, ou null se não deu para ler
@@ -189,6 +236,83 @@
     if (!r.ok) return null;
     try { return await r.json(); } catch (e) { return null; }
   }
+
+  // ---------- Minhas análises + relatório na página (fase 2) ----------
+  const ESPERA = 10000, MAX_TENTATIVAS = 60;          // confere a cada 10 s, por até 10 min
+  let acompanhando = '', tentativas = 0, relogio = null;
+  const status = extra => enviar('analisa-status', Object.assign({ k: token }, extra || {}));
+  const quando = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString(lang === 'en' ? 'en-US' : 'pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+  function desenhaLista(s) {
+    const t = T[lang];
+    if (!s || s.status !== 'ok') { $('saldo').innerHTML = ''; $('lista').innerHTML = `<p class="vazio">${s && s.status === 'token' ? T[lang].r.token() : t.listaErro}</p>`; if (s && s.saldo) $('saldo').innerHTML = t.saldo(s.saldo); return; }
+    $('saldo').innerHTML = t.saldo(s.saldo);
+    const xs = s.analises || [];
+    $('lista').innerHTML = !xs.length ? `<p class="vazio">${t.nenhuma}</p>` : xs.map(a => {
+      const nome = a.titulo || a.link.replace(/^https?:\/\/(www\.)?/, '');
+      const extra = a.status === 'pronta' && a.veredito ? ` · ${esc(a.veredito)}${a.nota != null ? ' ' + a.nota + '/10' : ''}` : '';
+      return `<div class="item"><div class="t"><b title="${esc(a.link)}">${esc(nome)}</b><span>${quando(a.criado)}${extra}</span></div>`
+        + (a.status === 'pronta' ? `<button type="button" data-ver="${esc(a.pedido)}">${t.ver}</button>` : `<span class="tag ${a.status}">${t.tags[a.status] || ''}</span>`) + '</div>';
+    }).join('') + `<p class="nota" style="margin-top:6px">${t.ultimas}</p>`;
+    $('lista').querySelectorAll('[data-ver]').forEach(b => b.onclick = () => abrir(b.dataset.ver, b));
+  }
+  async function carregaLista() {
+    let s = null; try { s = await status(); } catch (e) {}
+    ultimo = s; desenhaLista(s);
+    const and = s && s.status === 'ok' && (s.analises || []).find(a => a.status === 'andamento' && Date.now() - Date.parse(a.criado) < 15 * 60e3);
+    if (and && !acompanhando) acompanha(and.pedido);   // voltou à página com uma análise rodando
+  }
+  function acompanha(pid) {
+    acompanhando = pid; tentativas = 0; clearTimeout(relogio);
+    mostra('msgPedido', 'aviso', `<span class="roda"></span>${T[lang].andamento}`);
+    relogio = setTimeout(confere, ESPERA);
+  }
+  async function confere() {
+    tentativas += 1;
+    let s = null; try { s = await status({ pedido: acompanhando }); } catch (e) {}
+    const a = s && s.status === 'ok' ? s.analise : null;
+    if (a && a.status === 'pronta') { acompanhando = ''; $('msgPedido').className = 'msg'; mostraRelatorio(a); carregaLista(); return; }
+    if (a && a.status === 'falhou') { acompanhando = ''; mostra('msgPedido', 'erro', T[lang].falhou(esc(a.motivo))); carregaLista(); return; }
+    if (tentativas >= MAX_TENTATIVAS) { acompanhando = ''; mostra('msgPedido', 'aviso', T[lang].demora); return; }
+    relogio = setTimeout(confere, ESPERA);
+  }
+  async function abrir(pid, bt) {
+    if (bt) bt.disabled = true;
+    let s = null; try { s = await status({ pedido: pid }); } catch (e) {}
+    if (bt) bt.disabled = false;
+    if (s && s.status === 'ok' && s.analise && s.analise.relatorio) mostraRelatorio(s.analise);
+    else mostra('msgPedido', 'erro', T[lang].listaErro);
+  }
+  function limpaHtml(h) {   // o relatório é gerado pelo nosso n8n; mesmo assim, nada de script nem atributo de evento
+    const d = new DOMParser().parseFromString(String(h || ''), 'text/html');
+    d.querySelectorAll('script,iframe,object,embed,form,input,button,link,meta,base,style').forEach(x => x.remove());
+    d.querySelectorAll('*').forEach(el => {
+      for (const at of [...el.attributes]) if (/^on/i.test(at.name) || (/^(href|src|action|formaction|xlink:href)$/i.test(at.name) && !/^(https?:|mailto:)/i.test(at.value.trim()))) el.removeAttribute(at.name);
+      if (el.tagName === 'A') { el.target = '_blank'; el.rel = 'noopener'; }
+    });
+    return d.body.innerHTML;
+  }
+  let tituloRel = '';
+  function mostraRelatorio(a) {
+    tituloRel = a.titulo || '';
+    $('relatorio').innerHTML = limpaHtml(a.relatorio);
+    const t = T[lang];
+    $('anexos').innerHTML = (a.anexos || []).filter(x => x && x.filename && x.content).map((x, i) => `<button class="btn2" type="button" data-anexo="${i}">${esc(t.anexo(x.filename))}</button>`).join('');
+    $('anexos').querySelectorAll('[data-anexo]').forEach(b => b.onclick = () => { const x = a.anexos[+b.dataset.anexo]; baixa(x.filename, x.content); });
+    $('cardRel').classList.add('on');
+    $('cardRel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function baixa(nome, b64) {
+    const bin = atob(b64), u8 = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+    const u = URL.createObjectURL(new Blob([u8], { type: 'text/plain;charset=utf-8' }));
+    const a = document.createElement('a'); a.href = u; a.download = String(nome).replace(/[^\w.\-]+/g, '_'); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 5000);
+  }
+  $('btPdf').onclick = () => {   // o navegador gera o PDF ("Salvar como PDF" na janela de impressão)
+    const antes = document.title; document.title = 'Analisa Link - ' + (tituloRel || 'relatorio');
+    window.print(); setTimeout(() => document.title = antes, 1000);
+  };
+  $('btOutra').onclick = () => { $('cardRel').classList.remove('on'); $('msgPedido').className = 'msg'; $('form').scrollIntoView({ behavior: 'smooth' }); $('url').focus(); };
+  if (temToken) carregaLista();
 
   $('form').onsubmit = async e => {
     e.preventDefault();
@@ -198,7 +322,11 @@
     try {
       const s = await enviar('analisa-pedido', d);
       if (!s || !R[s.status]) mostra('msgPedido', 'erro', R.falha());
-      else if (s.status === 'ok') { mostra('msgPedido', 'ok', R.ok(s)); $('url').value = ''; $('objetivo').value = ''; }
+      else if (s.status === 'ok') {
+        $('url').value = ''; $('objetivo').value = ''; $('cardRel').classList.remove('on');
+        if (s.pedido) { acompanha(s.pedido); setTimeout(carregaLista, 4000); }   // a página acompanha até o relatório ficar pronto
+        else mostra('msgPedido', 'ok', R.ok(s));
+      }
       else mostra('msgPedido', s.status === 'semcredito' || s.status === 'limite' ? 'aviso' : 'erro', R[s.status](s));
     } catch (err) { mostra('msgPedido', 'erro', R.falha()); }
     $('enviar').disabled = false;
